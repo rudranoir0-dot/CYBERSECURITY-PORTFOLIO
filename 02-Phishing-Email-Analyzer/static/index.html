@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PhishTriage — SOC Email Forensics Workbench</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">PT</div>
+      <div>
+        <h1>PhishTriage</h1>
+        <p class="subtitle">SOC Email Forensics &amp; Phishing Triage Workbench</p>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <label class="org-field" for="orgDomainInput">
+        <span>Protected Org Domain</span>
+        <input
+          id="orgDomainInput"
+          type="text"
+          placeholder="e.g. acme-corp.com"
+          autocomplete="off"
+          spellcheck="false"
+        />
+      </label>
+      <button id="exportMdBtn" class="btn btn-secondary" disabled>Export Markdown</button>
+      <button id="exportJsonBtn" class="btn btn-ghost" disabled>Export JSON</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <section class="panel">
+        <h2 class="panel-title">1. Intake (.eml Upload)</h2>
+        <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Upload .eml file">
+          <input id="fileInput" type="file" accept=".eml,.txt,.msg" hidden />
+          <div class="drop-icon" aria-hidden="true">&#8682;</div>
+          <p class="drop-primary">Drop <code>.eml</code> file here or click to browse</p>
+          <p class="drop-hint">Parsed locally in memory &bull; Max 5 MB &bull; HTML never executed</p>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title">2. Sample Scenarios</h2>
+        <p class="panel-desc">Click any built-in lab email to inspect its forensic telemetry:</p>
+        <div id="sampleList" class="sample-list">
+          <div class="loading-text">Loading sample scenarios...</div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title">3. Paste Raw Email / Headers</h2>
+        <textarea
+          id="rawEmailInput"
+          class="raw-textarea"
+          rows="7"
+          placeholder="Paste raw RFC-5322 headers &amp; body here..."
+          spellcheck="false"
+        ></textarea>
+        <button id="analyzeRawBtn" class="btn btn-primary full-width">Analyze Raw Source</button>
+      </section>
+    </aside>
+
+    <section class="workspace">
+      <div id="errorBanner" class="error-banner hidden" role="alert"></div>
+
+      <div id="emptyState" class="empty-state">
+        <h2>Ready for Phishing Triage</h2>
+        <p>Select a sample scenario on the left, drop an <code>.eml</code> file, or paste raw email headers to begin forensic analysis.</p>
+      </div>
+
+      <div id="resultsContainer" class="results hidden">
+        <!-- Verdict & Risk Score Card -->
+        <section class="verdict-card" id="verdictCard">
+          <div class="gauge-wrap">
+            <svg class="gauge" viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="gauge-track" cx="60" cy="60" r="50"></circle>
+              <circle id="gaugeProgress" class="gauge-fill" cx="60" cy="60" r="50"></circle>
+            </svg>
+            <div class="gauge-value">
+              <span id="riskScoreValue">0</span>
+              <small>/ 100</small>
+            </div>
+          </div>
+
+          <div class="verdict-main">
+            <div class="verdict-header">
+              <span id="verdictBadge" class="badge">LOW</span>
+              <span id="fileNameTag" class="mono-pill"></span>
+            </div>
+            <h2 id="verdictLabel">—</h2>
+            <p id="verdictAction" class="verdict-action"></p>
+            <div id="mitreRow" class="chip-row"></div>
+          </div>
+
+          <div class="auth-grid" aria-label="Email authentication summary">
+            <div class="auth-tile">
+              <span class="auth-label">SPF</span>
+              <span id="authSpf" class="auth-pill">—</span>
+            </div>
+            <div class="auth-tile">
+              <span class="auth-label">DKIM</span>
+              <span id="authDkim" class="auth-pill">—</span>
+            </div>
+            <div class="auth-tile">
+              <span class="auth-label">DMARC</span>
+              <span id="authDmarc" class="auth-pill">—</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Identity Summary Strip -->
+        <section class="meta-strip">
+          <div class="meta-item wide">
+            <span class="meta-label">Subject</span>
+            <span id="metaSubject" class="meta-value">—</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">From</span>
+            <span id="metaFrom" class="meta-value mono">—</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Reply-To</span>
+            <span id="metaReplyTo" class="meta-value mono">—</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Return-Path</span>
+            <span id="metaReturnPath" class="meta-value mono">—</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Email SHA-256</span>
+            <span id="metaSha256" class="meta-value mono truncate">—</span>
+          </div>
+        </section>
+
+        <!-- Navigation Tabs -->
+        <nav class="tabs" role="tablist">
+          <button class="tab active" data-tab="findings" role="tab" aria-selected="true">
+            Findings <span id="tabCountFindings" class="tab-count">0</span>
+          </button>
+          <button class="tab" data-tab="hops" role="tab" aria-selected="false">
+            Headers &amp; Hops <span id="tabCountHops" class="tab-count">0</span>
+          </button>
+          <button class="tab" data-tab="iocs" role="tab" aria-selected="false">
+            Links &amp; Defanged IOCs <span id="tabCountIocs" class="tab-count">0</span>
+          </button>
+          <button class="tab" data-tab="attachments" role="tab" aria-selected="false">
+            Attachments &amp; Body <span id="tabCountAtt" class="tab-count">0</span>
+          </button>
+        </nav>
+
+        <!-- Tab 1: Findings -->
+        <div id="tab-findings" class="tab-panel active">
+          <div id="findingsList" class="findings-list"></div>
+          <section class="panel recs-panel">
+            <h3 class="panel-title">Recommended SOC Triage Actions</h3>
+            <ol id="recommendationsList" class="recs-list"></ol>
+          </section>
+        </div>
+
+        <!-- Tab 2: Headers & Hops -->
+        <div id="tab-hops" class="tab-panel">
+          <section class="panel">
+            <h3 class="panel-title">Authentication Evidence</h3>
+            <div id="authEvidenceList" class="kv-list"></div>
+          </section>
+          <section class="panel">
+            <h3 class="panel-title">Mail Routing Chain (Origin &rarr; Delivery)</h3>
+            <div id="hopsList" class="hops-list"></div>
+          </section>
+        </div>
+
+        <!-- Tab 3: URLs & Defanged IOCs -->
+        <div id="tab-iocs" class="tab-panel">
+          <section class="panel">
+            <div class="panel-head-row">
+              <h3 class="panel-title">Defanged IOC Bundle (Safe to Paste in Tickets)</h3>
+              <button id="copyIocsBtn" class="btn btn-secondary btn-sm">Copy All Defanged IOCs</button>
+            </div>
+            <div id="iocGrid" class="ioc-grid"></div>
+          </section>
+
+          <section class="panel">
+            <h3 class="panel-title">Extracted Links &amp; Anchor Inspection</h3>
+            <div id="urlsTableWrap" class="table-wrap"></div>
+          </section>
+        </div>
+
+        <!-- Tab 4: Attachments & Body -->
+        <div id="tab-attachments" class="tab-panel">
+          <section class="panel">
+            <h3 class="panel-title">Attachments &amp; File Hashes</h3>
+            <div id="attachmentsWrap" class="table-wrap"></div>
+          </section>
+          <section class="panel">
+            <h3 class="panel-title">Sandboxed Plain-Text Body Preview (Scripts &amp; HTML Stripped)</h3>
+            <pre id="bodyPreview" class="body-preview"></pre>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>PhishTriage &bull; Static RFC-5322 Heuristic Triage Engine</span>
+    <span>No live DNS or external calls &bull; Always corroborate with mail-gateway telemetry</span>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+Return-Path: <billing@xn--docusgn-9za.xyz>
+Received: from relay7.xn--docusgn-9za.xyz ([198.51.100.119])
+	by mx.acme-corp.com with ESMTP id 7d93b44a
+	for <procurement@acme-corp.com>; Thu, 04 Dec 2026 10:33:44 +0000
+Authentication-Results: mx.acme-corp.com;
+	spf=softfail smtp.mailfrom=billing@xn--docusgn-9za.xyz;
+	dkim=fail;
+	dmarc=fail header.from=xn--docusgn-9za.xyz
+From: "DocuSign Document Delivery" <documents@xn--docusgn-9za.xyz>
+To: Procurement <procurement@acme-corp.com>
+Subject: Action Required: Review Attached Q4 Wire Statement Immediately
+Date: Thu, 04 Dec 2026 10:33:40 +0000
+Message-ID: <doc-88912@xn--docusgn-9za.xyz>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="boundary-att-04"
+
+--boundary-att-04
+Content-Type: text/plain; charset="utf-8"
+
+You have received a new document for immediate signature.
+Please open the attached Q4 Wire Statement or review online before the link expires today:
+https://bit.ly/3xDocuSignVerify
+
+DocuSign Automated Delivery
+
+--boundary-att-04
+Content-Type: text/html; name="Q4_Wire_Statement.pdf.html"
+Content-Disposition: attachment; filename="Q4_Wire_Statement.pdf.html"
+Content-Transfer-Encoding: base64
+
+PCFET0NUWVBFIGh0bWw+PGh0bWw+PGJvZHk+PCEtLSBCZW5pZ24gc2FtcGxlIHBsYWNlaG9sZGVyIGZvciBIVE1MIHNtdWdnbGluZyBkZXRlY3Rpb24gdGVzdCAtLT48cD5TYW1wbGUgZHVtbXkgYXR0YWNobWVudDwvcD48L2JvZHk+PC9odG1sPg==
+
+--boundary-att-04--

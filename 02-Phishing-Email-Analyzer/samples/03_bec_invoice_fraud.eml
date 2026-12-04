@@ -1,0 +1,29 @@
+Return-Path: <bounce@paypa1.com>
+Received: from mail.paypa1.com ([203.0.113.77])
+	by mx.acme-corp.com with ESMTPS id 4c12a08d
+	for <finance@acme-corp.com>; Thu, 04 Dec 2026 10:05:19 +0000
+Authentication-Results: mx.acme-corp.com;
+	spf=pass smtp.mailfrom=bounce@paypa1.com;
+	dkim=none;
+	dmarc=none header.from=paypa1.com
+From: "PayPal Billing <billing@paypal.com>" <notices@paypa1.com>
+Reply-To: executive.settlements@fastwire-desk.click
+To: Finance Department <finance@acme-corp.com>
+Subject: Confidential Request: Urgent Wire Transfer & Updated Banking Details
+Date: Thu, 04 Dec 2026 10:05:14 +0000
+Message-ID: <bec-2026-441@paypa1.com>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+
+Hi Finance Team,
+
+This is a confidential request requiring your immediate attention before 2:00 PM today.
+We have updated our vendor routing number and need you to process payment via wire transfer immediately so our account is not suspended.
+
+Please update your billing details and confirm your account at:
+https://paypal.com@secure-billing-portal.click/invoice/update
+
+Reply directly to this email once the wire transfer has been released.
+
+Regards,
+Billing Escalations

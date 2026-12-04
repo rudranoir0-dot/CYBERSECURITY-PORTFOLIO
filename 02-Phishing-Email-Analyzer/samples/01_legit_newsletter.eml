@@ -1,0 +1,31 @@
+Return-Path: <bounce-digest@github.com>
+Received: from mail-out-04.github.com (mail-out-04.github.com [192.0.2.25])
+	by mx.acme-corp.com with ESMTPS id 8a72c91f
+	for <analyst@acme-corp.com>; Thu, 04 Dec 2026 08:15:02 +0000
+Received: from internal-relay.acme-corp.com ([10.12.4.18])
+	by mailbox01.acme-corp.com with LMTP id 11ab309e
+	for <analyst@acme-corp.com>; Thu, 04 Dec 2026 08:15:04 +0000
+Authentication-Results: mx.acme-corp.com;
+	spf=pass (mx.acme-corp.com: domain of bounce-digest@github.com designates 192.0.2.25 as permitted sender) smtp.mailfrom=bounce-digest@github.com;
+	dkim=pass header.d=github.com header.s=pf2024;
+	dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=github.com
+From: GitHub Security Advisories <security@github.com>
+To: SOC Team <analyst@acme-corp.com>
+Subject: Weekly Dependency & Dependabot Summary - December 2026
+Date: Thu, 04 Dec 2026 08:15:00 +0000
+Message-ID: <digest-20261204-0815@github.com>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+
+Hello SOC Team,
+
+Here is your weekly summary of open repository dependency alerts across your GitHub organization:
+
+- 2 moderate alerts resolved automatically via Dependabot pull requests.
+- 0 critical advisories currently open.
+
+Review your repositories at:
+https://github.com/advisories
+
+Thank you,
+GitHub Security Team
