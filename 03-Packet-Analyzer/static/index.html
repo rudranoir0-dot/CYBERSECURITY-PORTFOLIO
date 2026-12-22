@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PacketScope — Network Packet Forensics Workbench</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">PS</div>
+      <div>
+        <h1>PacketScope</h1>
+        <p class="subtitle">Pure-Python PCAP Forensics &amp; Network Anomaly Workbench</p>
+      </div>
+    </div>
+    <div class="topbar-controls">
+      <button id="exportMdBtn" class="btn btn-secondary" disabled>Export Markdown</button>
+      <button id="exportJsonBtn" class="btn btn-ghost" disabled>Export JSON</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <section class="panel">
+        <h2 class="panel-title">1. Upload Capture (.pcap)</h2>
+        <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Upload PCAP file">
+          <input id="fileInput" type="file" accept=".pcap,.cap" hidden />
+          <div class="drop-icon" aria-hidden="true">&#8682;</div>
+          <p class="drop-primary">Drop <code>.pcap</code> capture here or click to browse</p>
+          <p class="drop-hint">Standard libpcap (Wireshark / tcpdump) &bull; Max 10 MB</p>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title">2. Lab Captures</h2>
+        <p class="panel-desc">Click any synthetic capture to inspect packets and anomaly rules:</p>
+        <div id="sampleList" class="sample-list">
+          <div class="panel-desc">Loading lab captures...</div>
+        </div>
+      </section>
+    </aside>
+
+    <section class="workspace">
+      <div id="errorBanner" class="error-banner hidden" role="alert"></div>
+
+      <div id="resultsContainer" class="results hidden">
+        <!-- Verdict Card -->
+        <section class="verdict-card" id="verdictCard">
+          <div class="gauge-wrap">
+            <svg class="gauge" viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="gauge-track" cx="60" cy="60" r="50"></circle>
+              <circle id="gaugeProgress" class="gauge-fill" cx="60" cy="60" r="50"></circle>
+            </svg>
+            <div class="gauge-value">
+              <span id="riskScoreValue">0</span>
+              <small>/ 100</small>
+            </div>
+          </div>
+
+          <div class="verdict-main">
+            <div class="verdict-header">
+              <span id="verdictBadge" class="badge">LOW</span>
+              <span id="fileNameTag" class="mono-pill"></span>
+            </div>
+            <h2 id="verdictLabel">—</h2>
+            <p id="verdictAction" class="verdict-action"></p>
+            <div id="mitreRow" class="chip-row"></div>
+          </div>
+        </section>
+
+        <!-- Telemetry Strip -->
+        <section class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Total Packets</span>
+            <strong id="kpiPackets" class="kpi-val mono">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Captured Volume</span>
+            <strong id="kpiBytes" class="kpi-val mono">0 B</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Unique Sources / Dests</span>
+            <strong id="kpiHosts" class="kpi-val mono">0 / 0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Capture Duration</span>
+            <strong id="kpiDuration" class="kpi-val mono">0s</strong>
+          </div>
+        </section>
+
+        <!-- Protocol Distribution Chips -->
+        <section class="panel">
+          <h3 class="panel-title">Protocol Distribution</h3>
+          <div id="protoRow" class="proto-row"></div>
+        </section>
+
+        <!-- Tabs -->
+        <nav class="tabs" role="tablist">
+          <button class="tab active" data-tab="findings" role="tab" aria-selected="true">
+            Security Findings <span id="tabCountFindings" class="tab-count">0</span>
+          </button>
+          <button class="tab" data-tab="packets" role="tab" aria-selected="false">
+            Packet Inspector <span id="tabCountPackets" class="tab-count">0</span>
+          </button>
+          <button class="tab" data-tab="conversations" role="tab" aria-selected="false">
+            Conversations &amp; DNS <span id="tabCountConvs" class="tab-count">0</span>
+          </button>
+        </nav>
+
+        <!-- Tab 1: Findings -->
+        <div id="tab-findings" class="tab-panel active">
+          <div id="findingsList" class="findings-list"></div>
+          <section class="panel">
+            <h3 class="panel-title">Recommended SOC Actions</h3>
+            <ol id="recsList" class="recs-list"></ol>
+          </section>
+        </div>
+
+        <!-- Tab 2: Packet Inspector -->
+        <div id="tab-packets" class="tab-panel">
+          <section class="panel">
+            <div class="filter-bar">
+              <input id="packetFilter" type="text" placeholder="Filter by IP, port, protocol (TCP, DNS, HTTP), or info..." />
+              <select id="protoFilter">
+                <option value="">All Protocols</option>
+              </select>
+            </div>
+            <div class="table-wrap packet-table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Time (UTC)</th>
+                    <th>Source</th>
+                    <th>Destination</th>
+                    <th>Proto</th>
+                    <th>Len</th>
+                    <th>Info</th>
+                  </tr>
+                </thead>
+                <tbody id="packetTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel" id="hexPanel">
+            <h3 class="panel-title" id="hexTitle">Selected Packet Hex &amp; ASCII Payload</h3>
+            <pre id="hexDump" class="hex-dump">Click any packet row above to inspect its L2-L7 hex dump and decoded payload.</pre>
+          </section>
+        </div>
+
+        <!-- Tab 3: Conversations & DNS -->
+        <div id="tab-conversations" class="tab-panel">
+          <section class="panel">
+            <h3 class="panel-title">Top Conversations</h3>
+            <div id="convsTableWrap" class="table-wrap"></div>
+          </section>
+          <div class="two-col">
+            <section class="panel">
+              <h3 class="panel-title">Top Source Talkers</h3>
+              <div id="talkersWrap" class="table-wrap"></div>
+            </section>
+            <section class="panel">
+              <h3 class="panel-title">DNS Queries Observed</h3>
+              <div id="dnsWrap" class="table-wrap"></div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>PacketScope &bull; Pure-Python libpcap Decoder (No Npcap/Driver Required)</span>
+    <span>Passive offline inspection &bull; Correlate alerts with IDS &amp; firewall logs</span>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
